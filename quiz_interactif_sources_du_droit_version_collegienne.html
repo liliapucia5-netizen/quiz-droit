@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz : Les sources du droit</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;line-height:1.45;padding:20px;background:#f7f8fb;color:#111}
+    .container{max-width:800px;margin:0 auto;background:white;padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(20,30,60,0.08)}
+    h1{font-size:1.6rem;margin-bottom:0.2rem}
+    p.lead{color:#555;margin-top:0}
+    .question{margin:18px 0;padding:12px;border-radius:10px;border:1px solid #eee}
+    .opts button{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ddd;background:#fafafa;cursor:pointer}
+    .opts button.correct{border-color:#2e7d32;background:#e8f5e9}
+    .opts button.wrong{border-color:#c62828;background:#ffebee}
+    .info{margin-top:8px;padding:10px;background:#f1f8ff;border-radius:8px;border:1px solid #dbeeff;color:#0b3b66}
+    #score{font-weight:700}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:#1976d2;color:white;cursor:pointer}
+    .btn.secondary{background:#6c757d}
+    small{color:#666}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Quiz interactif — Les sources du droit</h1>
+    <p class="lead">Petit quiz simple pour réviser la section (niveau collégienne). Clique sur une réponse pour voir si elle est bonne, puis passe à la suivante.</p>
+
+    <div id="quiz"></div>
+
+    <div class="controls">
+      <button id="prev" class="btn secondary">← Question précédente</button>
+      <button id="next" class="btn">Question suivante →</button>
+      <button id="showResults" class="btn">Voir le score final</button>
+      <button id="restart" class="btn secondary">Recommencer</button>
+    </div>
+
+    <div id="resultArea" style="margin-top:14px"></div>
+    <p style="margin-top:14px"><small>Fais-moi signe si tu veux que je transforme ce quiz en Google Form ou Kahoot !</small></p>
+  </div>
+
+<script>
+const questions = [
+  {q: "Le droit objectif, c'est :", opts: ["Les droits individuels de chacun","L'ensemble des règles de droit d'un pays","Les règles religieuses"], a:1, expl: "Le droit objectif = ensemble des règles (lois, règlements...)."},
+  {q: "Les droits subjectifs viennent :", opts: ["De la morale","Du hasard","Du droit objectif"], a:2, expl: "Les droits subjectifs sont les droits individuels qui découlent du droit objectif."},
+  {q: "La loi est :", opts: ["Une règle inventée par chaque citoyen","Une règle générale, obligatoire et connue de tous","Une simple recommandation"], a:1, expl: "La loi est générale, obligatoire et publiée par l'autorité publique."},
+  {q: "Pourquoi dit-on 'nul n'est censé ignorer la loi' ?", opts: ["Parce qu'elle est secrète","Parce qu'elle est publiée et connue","Parce qu'elle est récente"], a:1, expl: "La loi est publiée (ex : Journal officiel) ; on considère qu'elle est connue de tous."},
+  {q: "Une loi impérative :", opts: ["Peut être ignorée si on veut","S'applique toujours, sans exception","Est seulement un conseil"], a:1, expl: "La loi impérative s'impose toujours : on ne peut pas y déroger."},
+  {q: "Une loi supplétive :", opts: ["S'applique seulement si les parties n'ont rien prévu","Est plus forte qu'une loi impérative","Ne s'applique jamais"], a:0, expl: "La loi supplétive s'applique par défaut si les parties n'ont pas prévu d'autre règle."},
+  {q: "Pour écarter une loi supplétive, il faut :", opts: ["Rester silencieux","L'exprimer clairement dans l'accord","L'écrire dans la Constitution"], a:1, expl: "Il faut une manifestation de volonté des parties pour écarter une loi supplétive."},
+  {q: "Le rôle du juge est :", opts: ["Créer les lois","Faire respecter les lois et appliquer les sanctions","Donner des conseils moraux"], a:1, expl: "Le juge applique les règles et sanctionne les infractions ou les manquements."},
+  {q: "Les règles de bienséance concernent :", opts: ["Ce qui est poli et respectueux","Les contrats entre États","Les codes pénaux"], a:0, expl: "Les règles de bienséance régissent la politesse et les usages sociaux, sans sanction étatique."},
+  {q: "Si tu ne dis pas 'bonjour', la sanction est :", opts: ["Une amende","Une punition morale ou sociale","Une peine de prison"], a:1, expl: "Il s'agit d'une sanction morale/sociale, pas d'une sanction légale."},
+  {q: "Le droit a une finalité :", opts: ["Sociale","Personnelle","Religieuse"], a:0, expl: "Le droit vise à organiser la vie en société."},
+  {q: "La morale a une finalité :", opts: ["Sociale","Individuelle","Politique"], a:1, expl: "La morale s'adresse à la conscience individuelle."},
+  {q: "Le droit naturel est :", opts: ["Le droit idéal, universel et juste","Le droit voté par les députés","Le droit religieux uniquement"], a:0, expl: "Le droit naturel est un droit idéal supérieur (ex : justice, équité)."},
+  {q: "Le droit positif est :", opts: ["Le droit créé par l'État et appliqué dans un pays","Un droit moral","Le contraire du droit"], a:0, expl: "Le droit positif correspond aux règles en vigueur dans un État à un moment donné."},
+  {q: "Kelsen est connu pour :", opts: ["Son système pyramidal des normes","Avoir inventé le droit canon","Avoir prouvé que le droit vient de la morale"], a:0, expl: "Kelsen a décrit la hiérarchie des normes (Constitution > lois > règlements...)."},
+  // Vrai ou Faux block as separate questions
+  {q: "Les lois supplétives s'appliquent toujours. (Vrai ou Faux)", opts: ["Vrai","Faux"], a:1, expl: "C'est faux : elles s'appliquent seulement s'il n'y a pas de volonté contraire."},
+  {q: "La morale est sanctionnée par l'État. (Vrai ou Faux)", opts: ["Vrai","Faux"], a:1, expl: "Faux : la morale est sanctionnée intérieurement, pas par l'État."},
+  {q: "Le droit et la morale peuvent être liés. (Vrai ou Faux)", opts: ["Vrai","Faux"], a:0, expl: "Vrai : le droit s'inspire parfois de la morale (ex : bonnes mœurs, bioéthique)."},
+  {q: "Le juge applique les règles de droit. (Vrai ou Faux)", opts: ["Vrai","Faux"], a:0, expl: "Vrai : le juge fait respecter le droit."},
+  {q: "Le droit positif dépend du droit naturel. (Vrai ou Faux)", opts: ["Vrai","Faux"], a:1, expl: "Faux : ce sont deux théories distinctes ; le droit positif existe indépendamment."}
+];
+
+let index = 0; let score = 0; let answered = Array(questions.length).fill(false);
+
+const quizEl = document.getElementById('quiz');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const showBtn = document.getElementById('showResults');
+const restartBtn = document.getElementById('restart');
+const resultArea = document.getElementById('resultArea');
+
+function render(){
+  const q = questions[index];
+  quizEl.innerHTML = `
+    <div class="question">
+      <div><strong>Question ${index+1} / ${questions.length}</strong></div>
+      <div style="margin-top:8px">${q.q}</div>
+      <div class="opts" id="opts"></div>
+      <div id="explanation" class="info" style="display:none"></div>
+    </div>
+  `;
+  const optsEl = document.getElementById('opts');
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.disabled = answered[index];
+    btn.addEventListener('click',()=>handleAnswer(i,btn));
+    optsEl.appendChild(btn);
+  });
+}
+
+function handleAnswer(i,btn){
+  const q = questions[index];
+  const buttons = document.querySelectorAll('#opts button');
+  buttons.forEach(b=>b.disabled=true);
+  answered[index]=true;
+  const correctIndex = q.a;
+  if(i===correctIndex){
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    // highlight correct
+    buttons[correctIndex].classList.add('correct');
+  }
+  // show explanation
+  const expl = document.getElementById('explanation');
+  expl.textContent = q.expl;
+  expl.style.display='block';
+}
+
+prevBtn.addEventListener('click',()=>{ index = Math.max(0,index-1); render(); resultArea.innerHTML=''; });
+nextBtn.addEventListener('click',()=>{ index = Math.min(questions.length-1,index+1); render(); resultArea.innerHTML=''; });
+
+showBtn.addEventListener('click',()=>{
+  resultArea.innerHTML = `<div id="score">Score : ${score} / ${questions.length}</div>`;
+});
+
+restartBtn.addEventListener('click',()=>{ index=0; score=0; answered=Array(questions.length).fill(false); render(); resultArea.innerHTML=''; });
+
+// initial
+render();
+</script>
+</body>
+</html>
